@@ -17,6 +17,9 @@ Adjust   adjustment=split. A later split rescales every earlier bar at the sourc
          as a -50% bar.
 Closing  the closing auction prints in the 16:00 minute, outside the last 30-minute bar:
 auction  the 16:00-labelled bar carries none of it (~20% of the day's volume).
+History  Alpaca serves a renamed symbol's whole earlier life under today's ticker, so a series
+         can start as another security (a SPAC before its merger, a reused ticker).
+         _HISTORY_FROM drops those bars.
 Feed     always feed=sip; keys come from APCA_API_KEY_ID / APCA_API_SECRET_KEY.
 """
 
@@ -44,6 +47,18 @@ _OHLCV_COLS = ["open", "high", "low", "close", "volume"]
 _NY = "America/New_York"
 _CALENDAR_START = "2016-01-01"
 _KEY_VARS = ("APCA_API_KEY_ID", "APCA_API_SECRET_KEY")
+
+# First session of the security each ticker means today. Dates are Alpaca's name_change
+# process_date, except DKNG and DRAM, which its corporate-actions record omits: those come
+# from the step in price and volume in the bars. Renames of one continuous security
+# (FB -> META, YNDX -> NBIS) stay whole.
+_HISTORY_FROM = {
+    "DKNG": "2020-04-24",  # SPAC DEAC before the DraftKings merger
+    "DRAM": "2026-04-02",  # an unrelated issue to 2017-06; today's ETF lists here
+    "HIMS": "2021-01-21",  # SPAC OAC
+    "RKLB": "2021-08-25",  # SPAC VACQ
+    "USAR": "2025-03-14",  # SPAC IPXX
+}
 
 
 def _empty() -> pd.DataFrame:
@@ -88,8 +103,13 @@ class AlpacaAdapter:
         self._last_call = 0.0
 
     def fetch(self, symbol: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
-        """Hourly bars labelled L with start.floor(h) <= L - 1h <= end, closed by now - 16 min."""
+        """Hourly bars labelled L with start.floor(h) <= L - 1h <= end, closed by now - 16 min.
+
+        Nothing before the symbol's _HISTORY_FROM date is requested: it reads as pre-listing.
+        """
         start, end = _to_utc(start), _to_utc(end)
+        if symbol in _HISTORY_FROM:
+            start = max(start, pd.Timestamp(_HISTORY_FROM[symbol], tz="UTC"))
         q_start = start.floor("h")
         q_end = min(end.floor("h") + _HOUR, _to_utc(self._now()) - _DELAY)
         if q_end <= q_start:
