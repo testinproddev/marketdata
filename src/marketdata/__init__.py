@@ -24,6 +24,7 @@ from marketdata.assets import (
     Asset, AssetClass, AssetRegistry, find, make_asset_id, prefetch, registry,
     resolve, resolver_for, split_asset_id, ticker_on,
 )
+from marketdata.profiles import Exposure, Focus, Profile, Vehicle, profile_of
 from marketdata.hip3 import HIP3_DEXES, Hip3Dex, dex_of, provider_of, venue_of
 from marketdata.discovery import (
     get_coin_universe, get_hl_universe,
@@ -65,6 +66,11 @@ __all__ = [
     "ticker_on",
     "split_asset_id",
     "make_asset_id",
+    "Vehicle",
+    "Exposure",
+    "Focus",
+    "Profile",
+    "profile_of",
     "HIP3_DEXES",
     "Hip3Dex",
     "dex_of",

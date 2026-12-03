@@ -51,12 +51,11 @@ NAMESPACE_SEP = "__"
 
 class AssetClass(StrEnum):
     """
-    What kind of thing an asset is.
+    The class a listing venue files an asset under; what the instrument actually
+    is (share, fund, underlying exposure) lives in `marketdata.profiles`.
 
     Values ARE the id namespace, so an asset_id is `f"{cls}{SEP}{symbol}"` and
-    no translation table stands between the two vocabularies. The previous
-    design had `_HL_CATEGORY_PREFIX` mapping "stocks" -> "stock" precisely
-    because the category and the prefix were different words for one concept.
+    no translation table stands between the two vocabularies.
 
     CRYPTO is the one class whose ids are NOT namespaced — see the module
     docstring.
