@@ -53,15 +53,13 @@ _STOCK_OVERRIDES: dict[str, str] = {
 # answer, and the decision tape for these names simply does not exist.
 #
 #   "no public listing"  the referenced issuer is private, so ANY same-named
-#                        Yahoo ticker is a different company. This is the
-#                        dangerous class: SPCX resolves on Yahoo (a former
-#                        SPAC) and would silently price SpaceX off it.
+#                        Yahoo ticker is a different company, and the bare-symbol
+#                        default would silently price the perp off it.
 #   "absent from Yahoo"  the listing is real but Yahoo serves no data for it,
 #                        verified by verify_yf_tickers().
 #
 # Reviewed against xyz's perpConciseAnnotations keywords, 2026-08-26.
 _NO_UNDERLYING_TAPE: dict[str, str] = {
-    "SPCX":    "no public listing — SpaceX is private; Yahoo's SPCX is an unrelated former SPAC",
     "CXMT":    "no public listing — ChangXin Memory (STAR 688825), no Yahoo tape",
     "UNITREE": "no public listing — Unitree (STAR 688836), no Yahoo tape",
     "GIGADEV": "no public listing — GigaDevice, no Yahoo tape",
@@ -125,9 +123,8 @@ _US_EQUITY_CALENDAR = "XNYS"
 # gated on that session.
 #
 # Names genuinely without a public session are deliberately absent, so
-# resolve_mic returns None for them rather than a guess: SPCX and PURRDAT
-# reference a private issuer or a synthetic, whose perps have no external
-# reference to be open or closed against.
+# resolve_mic returns None for them rather than a guess: PURRDAT is a synthetic,
+# whose perp has no external reference to be open or closed against.
 _STOCK_CALENDARS: dict[str, str] = {
     "CXMT":    "XSHG",   # Shanghai STAR 688825
     "UNITREE": "XSHG",   # Shanghai STAR 688836
